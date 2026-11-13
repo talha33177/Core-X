@@ -61,6 +61,7 @@ export function CartDrawer() {
 
   return (
     <Drawer
+      floating
       open={cart.isOpen}
       onClose={cart.close}
       title={<span>Your bag <span className="font-sans text-base text-muted">({cart.count})</span></span>}

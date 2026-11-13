@@ -8,7 +8,7 @@ import type { ProductCard } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
 import { ProductCardSkeleton, ProductGrid } from "@/components/shop/ProductCard";
 import { Drawer } from "@/components/ui/Overlay";
-import { EmptyState, Pagination, useTitle } from "@/components/ui/Misc";
+import { Accented, EmptyState, Img, Pagination, useTitle } from "@/components/ui/Misc";
 import { Select, Switch } from "@/components/ui/Form";
 import { Blossom } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -169,30 +169,48 @@ export function ShopPage() {
   return (
     <div>
       {cat?.bannerUrl ? (
-        <section className="relative h-64 overflow-hidden sm:h-80">
-          <img src={cat.bannerUrl} alt={cat.name} className="absolute inset-0 size-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/70 to-ink/10" />
-          <div className="container-x relative flex h-full flex-col justify-end pb-10 text-white">
-            <h1 className="font-display text-4xl sm:text-6xl">{cat.name}</h1>
-            {cat.description && <p className="mt-2 max-w-xl text-white/80">{cat.description}</p>}
+        <section className="container-x pt-3 sm:pt-4">
+          <div className="relative isolate h-72 overflow-hidden rounded-[22px] sm:h-[420px] sm:rounded-[32px]">
+            <img src={cat.bannerUrl} alt={cat.name} className="absolute inset-0 -z-10 size-full object-cover" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
+            <div className="flex h-full flex-col justify-end p-6 text-white sm:p-12">
+              <nav className="mb-4 flex items-center gap-1.5 text-xs text-white/70" aria-label="Breadcrumb">
+                <Link to="/" className="hover:text-white">Home</Link>
+                <ChevronRight className="size-3" />
+                <span className="text-white">{cat.name}</span>
+              </nav>
+              <h1 className="font-display text-[3.2rem] leading-[0.95] tracking-[-0.02em] sm:text-7xl [&_em]:text-sakura">
+                <Accented text={cat.name} />
+                {data && <sup className="ml-2 align-super font-sans text-base font-medium tracking-normal text-white/70 sm:text-lg">{data.total}</sup>}
+              </h1>
+              {cat.description && <p className="mt-3 max-w-xl text-white/80">{cat.description}</p>}
+            </div>
           </div>
         </section>
       ) : (
-        <section className="relative overflow-hidden bg-blush">
-          <Blossom center={false} className="absolute -right-10 -top-10 size-56 text-sakura/40" />
-          <div className="container-x relative py-12 sm:py-16">
-            <nav className="mb-4 flex items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
+        <section className="container-x pt-3 sm:pt-4">
+          <div className="relative isolate overflow-hidden rounded-[22px] bg-paper px-6 py-12 sm:rounded-[32px] sm:px-12 sm:py-16">
+            <Blossom center={false} className="absolute -right-16 -top-16 -z-10 size-72 text-sakura/30" />
+            <Blossom center={false} className="absolute -bottom-20 right-[22%] -z-10 hidden size-40 text-sakura/20 sm:block" />
+            <nav className="mb-6 flex items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
               <Link to="/" className="hover:text-brand">Home</Link>
               <ChevronRight className="size-3" />
               {cat?.parent && <><Link to={`/category/${cat.parent.slug}`} className="hover:text-brand">{cat.parent.name}</Link><ChevronRight className="size-3" /></>}
               <span className="text-ink">{title}</span>
             </nav>
-            <h1 className="font-display text-4xl sm:text-5xl">{title}</h1>
-            {cat?.description && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{cat.description}</p>}
+            <h1 className="font-display text-[3.2rem] leading-[0.95] tracking-[-0.02em] sm:text-7xl">
+              <Accented text={title} />
+              {data && <sup className="ml-2 align-super font-sans text-base font-medium tracking-normal text-muted sm:text-lg">{data.total}</sup>}
+            </h1>
+            {cat?.description && <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink/70">{cat.description}</p>}
             {!slug && (
-              <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto">
+              <div className="no-scrollbar mt-8 flex gap-2 overflow-x-auto p-1">
                 {categories.filter((c) => !c.parentId && c.showInMenu).map((c) => (
-                  <Link key={c.id} to={`/category/${c.slug}`} className="shrink-0 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm hover:border-brand hover:text-brand">{c.name}</Link>
+                  <Link key={c.id} to={`/category/${c.slug}`} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm shadow-soft ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:text-brand">
+                    <Img src={c.imageUrl} alt="" className="size-7 rounded-full bg-blush object-contain p-0.5 mix-blend-multiply" />
+                    {c.name}
+                    <span className="text-xs text-muted">{c.productCount}</span>
+                  </Link>
                 ))}
               </div>
             )}
@@ -200,8 +218,10 @@ export function ShopPage() {
         </section>
       )}
 
-      <div className="sticky top-[var(--cx-header-h)] z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="container-x flex h-14 items-center justify-between gap-3">
+      {/* Sort and view controls float under the header as a slim frosted bar */}
+      <div className="sticky top-[var(--cx-header-h)] z-30 pt-3">
+        <div className="container-x">
+        <div className="glass flex h-14 items-center justify-between gap-3 rounded-full pl-2 pr-2 sm:pl-5">
           <div className="flex items-center gap-3">
             <button onClick={() => setFiltersOpen(true)} className="btn btn-outline btn-sm lg:hidden"><SlidersHorizontal className="size-4" /> Filters{chips.length > 0 && ` (${chips.length})`}</button>
             <p className="hidden text-sm text-muted sm:block">{data ? `${data.total} ${data.total === 1 ? "product" : "products"}` : " "}</p>
@@ -215,6 +235,7 @@ export function ShopPage() {
               <button onClick={() => { setDense(true); localStorage.setItem("corex.grid", "4"); }} className={cn("grid size-8 place-items-center rounded-full", dense && "bg-ink text-white")} aria-label="4 columns"><LayoutGrid className="size-4" /></button>
             </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -248,7 +269,7 @@ export function ShopPage() {
         </div>
       </div>
 
-      <Drawer open={filtersOpen} onClose={() => setFiltersOpen(false)} side="left" title="Filters" width="max-w-sm"
+      <Drawer open={filtersOpen} onClose={() => setFiltersOpen(false)} side="left" title="Filters" width="max-w-sm" floating
         footer={<button className="btn btn-dark w-full" onClick={() => setFiltersOpen(false)}>Show {data?.total ?? ""} results</button>}>
         <div className="p-5"><Filters data={data} params={params} update={update} /></div>
       </Drawer>

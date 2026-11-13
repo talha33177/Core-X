@@ -5,17 +5,30 @@ using CoreX.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CoreX.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public class CatalogController(AppDbContext db, CatalogService catalog, SettingsService settings) : ControllerBase
+public class CatalogController(AppDbContext db, CatalogService catalog, SettingsService settings, Microsoft.Extensions.Caching.Memory.IMemoryCache cache) : ControllerBase
 {
     [HttpGet("products")]
     public async Task<IActionResult> List([FromQuery] ProductFilter filter, CancellationToken ct)
     {
-        var result = await catalog.ListAsync(filter, ct);
+        // The listing runs about ten queries. Plain browsing (no free-text search or price range) is
+        // cached briefly, so shoppers paging through a category don't hit the database every time.
+        // Admin edits show up on the storefront within the cache time.
+        if (!string.IsNullOrWhiteSpace(filter.Q) || filter.MinPrice is not null || filter.MaxPrice is not null)
+            return Ok(await catalog.ListAsync(filter, ct));
+
+        var key = $"catalog:list:{filter.Category}|{filter.Sizes}|{filter.Colors}|{filter.Gender}|{filter.Tag}|{filter.InStock}|{filter.OnSale}|{filter.Featured}|{filter.Sort}|{filter.Page}|{filter.PageSize}";
+        if (!cache.TryGetValue(key, out object? result) || result is null)
+        {
+            result = await catalog.ListAsync(filter, ct);
+            if (result.GetType().GetProperty("notFound") is null) // don't cache unknown-category answers
+                cache.Set(key, result, TimeSpan.FromSeconds(30));
+        }
         return Ok(result);
     }
 

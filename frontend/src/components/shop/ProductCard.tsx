@@ -8,8 +8,8 @@ import { burst } from "@/lib/burst";
 import type { ProductCard as Card } from "@/lib/types";
 import { cn, discountPercent, photoCrop } from "@/lib/utils";
 
-const TAG = "rounded-full px-2.5 py-1 text-xs font-medium leading-none";
-const PHOTO = "absolute inset-0 size-full object-cover transition duration-[1.2s] ease-out";
+const TAG = "rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide shadow-[0_4px_12px_-6px_rgb(0_0_0/0.25)]";
+const PHOTO = "absolute inset-0 size-full object-cover transition duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.045]";
 
 export function ProductCard({ product: p, eager }: { product: Card; eager?: boolean }) {
   const cart = useCart();
@@ -40,6 +40,8 @@ export function ProductCard({ product: p, eager }: { product: Card; eager?: bool
           {p.hoverImage && (
             <Img src={p.hoverImage} alt="" className={cn(PHOTO, photoCrop(p.hoverImage, "close"), "hidden opacity-0! group-hover:opacity-100! lg:block")} />
           )}
+          {/* A hairline inner edge keeps pale photos from melting into the page */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-ink/[0.06]" />
         </Link>
 
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-wrap items-start gap-1">
@@ -113,7 +115,7 @@ export function ProductCard({ product: p, eager }: { product: Card; eager?: bool
         )}
       </div>
 
-      <div className="pt-3">
+      <div className="px-0.5 pt-3.5">
         <h3 className="line-clamp-1 font-sans text-[15px] font-medium tracking-normal">
           <Link to={`/product/${p.slug}`} className="link-underline">{p.name}</Link>
         </h3>
@@ -164,10 +166,10 @@ export function ProductRail({ products }: { products: Card[] }) {
       </div>
       {products.length > 4 && (
         <>
-          <button onClick={() => scroll(-1)} className="absolute left-2 top-[38%] hidden size-10 place-items-center rounded-full bg-white transition hover:bg-ink hover:text-white lg:grid" aria-label="Scroll left">
+          <button onClick={() => scroll(-1)} className="absolute left-2 top-[38%] hidden size-11 place-items-center rounded-full bg-white/90 shadow-lift ring-1 ring-ink/5 backdrop-blur transition hover:bg-ink hover:text-white lg:grid" aria-label="Scroll left">
             <ChevronLeft className="size-4" />
           </button>
-          <button onClick={() => scroll(1)} className="absolute right-2 top-[38%] hidden size-10 place-items-center rounded-full bg-white transition hover:bg-ink hover:text-white lg:grid" aria-label="Scroll right">
+          <button onClick={() => scroll(1)} className="absolute right-2 top-[38%] hidden size-11 place-items-center rounded-full bg-white/90 shadow-lift ring-1 ring-ink/5 backdrop-blur transition hover:bg-ink hover:text-white lg:grid" aria-label="Scroll right">
             <ChevronRight className="size-4" />
           </button>
         </>

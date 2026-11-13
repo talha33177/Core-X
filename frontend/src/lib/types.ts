@@ -305,6 +305,7 @@ export interface HomeSectionData {
   subtitle?: string;
   text?: string;
   imageUrl?: string;
+  secondImageUrl?: string;
   ctaLabel?: string;
   ctaLink?: string;
   layout?: "carousel" | "grid";
@@ -312,6 +313,6 @@ export interface HomeSectionData {
   items?: { icon: string; title: string; text: string }[];
   slides?: Banner[];
   products?: ProductCard[];
-  categories?: { id: number; name: string; slug: string; imageUrl: string | null; coverUrl: string | null; description: string | null; productCount: number }[];
+  categories?: { id: number; name: string; slug: string; imageUrl: string | null; bannerUrl: string | null; coverUrl: string | null; description: string | null; productCount: number }[];
   reviews?: (Review & { product: { name: string; slug: string } })[];
 }

@@ -314,6 +314,8 @@ public sealed class HomeSection
     public string Layout { get; set; } = "carousel"; // carousel | grid
     public string Text { get; set; } = "";
     public string ImageUrl { get; set; } = "";
+    /// <summary>Optional second photo (the small one in the brand story collage).</summary>
+    public string SecondImageUrl { get; set; } = "";
     public string CtaLabel { get; set; } = "";
     public string CtaLink { get; set; } = "";
     public List<UspItem> Items { get; set; } = [];

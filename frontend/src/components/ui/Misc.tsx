@@ -214,9 +214,9 @@ export function SectionHeading({ eyebrow, title, subtitle, action, align = "left
   return (
     <div className={cn("mb-8 flex flex-col gap-4 sm:mb-12", centered ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className={cn("max-w-3xl", centered && "mx-auto")}>
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
         {title && <h2 className="section-title"><Accented text={title} /></h2>}
-        {subtitle && <p className="mt-3 text-[15px] leading-relaxed text-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>

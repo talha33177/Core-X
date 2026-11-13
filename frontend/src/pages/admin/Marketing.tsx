@@ -93,7 +93,7 @@ export function CouponsPage() {
 // ───────────── banners ─────────────
 
 const BANNER_GROUPS = {
-  hero: { title: "Hero photos", hint: "First two are the tall photos (3:4), the third is the small close-up. The one with a title supplies the headline, and a /product/… link shows the product's name on the photo." },
+  hero: { title: "Hero photos", hint: "Full-width photos that fade from one to the next — any fashion photo works (wide, about 16:8; add a 4:5 mobile image for phones). A slide without a title shows the headline of the one that has one. Text position, text colour and darkening apply per photo, and a /product/… link shows the product's name on the photo." },
   details: { title: "Close-up tiles", hint: "Up to 4 close-up photos for “Worth a closer look”. The title is the caption on the photo." },
   promo: { title: "Promo banners", hint: "Recommended 1800 × 900px. Shown only when the Promo section is switched on in Homepage." },
 };
@@ -190,7 +190,7 @@ export function BannersPage() {
 
 // ───────────── homepage builder ─────────────
 
-interface Section { id: string; type: string; enabled: boolean; eyebrow: string; title: string; subtitle: string; source: string; categoryId: number | null; limit: number; layout: string; text: string; imageUrl: string; ctaLabel: string; ctaLink: string; items: { icon: string; title: string; text: string }[] }
+interface Section { id: string; type: string; enabled: boolean; eyebrow: string; title: string; subtitle: string; source: string; categoryId: number | null; limit: number; layout: string; text: string; imageUrl: string; secondImageUrl?: string; ctaLabel: string; ctaLink: string; items: { icon: string; title: string; text: string }[] }
 
 const SECTION_TYPES: Record<string, { label: string; hint: string }> = {
   hero: { label: "Hero", hint: "Headline beside a collage of up to 3 hero photos" },
@@ -285,7 +285,11 @@ export function HomepageBuilder() {
                     <Field label="Link URL"><Input value={s.ctaLink} onChange={(e) => upd(s.id, { ctaLink: e.target.value })} /></Field>
                   </>}
                   {["story", "newsletter", "details"].includes(s.type) && <Field label="Text" className="sm:col-span-2"><Textarea rows={s.type === "story" ? 5 : 2} value={s.text} onChange={(e) => upd(s.id, { text: e.target.value })} /></Field>}
-                  {s.type === "story" && <ImageField label="Image" value={s.imageUrl} onChange={(imageUrl) => upd(s.id, { imageUrl })} folder="content" aspect="aspect-[4/5] max-w-56" />}
+                  {s.type === "story" && <>
+                    <ImageField label="Image" value={s.imageUrl} onChange={(imageUrl) => upd(s.id, { imageUrl })} folder="content" aspect="aspect-[4/5] max-w-56" />
+                    <ImageField label="Small second image (optional)" value={s.secondImageUrl ?? ""} onChange={(secondImageUrl) => upd(s.id, { secondImageUrl })} folder="content" aspect="aspect-[4/5] max-w-40" hint="Overlaps the corner of the main image" />
+                  </>}
+                  {s.type === "newsletter" && <ImageField label="Image (optional)" value={s.imageUrl} onChange={(imageUrl) => upd(s.id, { imageUrl })} folder="content" aspect="aspect-square max-w-48" hint="Shown beside the signup form" />}
                   {s.type === "usp" && (
                     <div className="space-y-2 sm:col-span-2">
                       {s.items.map((it, j) => (

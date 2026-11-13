@@ -71,10 +71,10 @@ function MobileTabBar() {
   const wishlist = useWishlist();
   const { user } = useAuth();
   if (!theme.showMobileTabBar) return null;
-  const item = "flex flex-1 flex-col items-center gap-1 pt-2 pb-1.5 text-[10px] font-medium uppercase tracking-wider";
+  const item = "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium uppercase tracking-wider";
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-[55] border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick navigation">
-      <div className="flex">
+    <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-[55] lg:hidden" aria-label="Quick navigation">
+      <div className="glass flex rounded-full px-1.5">
         <NavLink to="/" end className={({ isActive }) => cn(item, isActive ? "text-brand" : "text-ink/60")}><Home className="size-5" />Home</NavLink>
         <NavLink to="/shop" className={({ isActive }) => cn(item, isActive ? "text-brand" : "text-ink/60")}><LayoutGrid className="size-5" />Shop</NavLink>
         <NavLink to="/wishlist" className={({ isActive }) => cn(item, "relative", isActive ? "text-brand" : "text-ink/60")}>
@@ -104,7 +104,7 @@ export function ShopLayout() {
 
   const fixedPetals = theme.petalsScope === "page" || (theme.petalsScope === "home" && location.pathname === "/");
   return (
-    <div className={cn("cx-shop flex min-h-screen flex-col", theme.showMobileTabBar && "pb-16 lg:pb-0")}>
+    <div className={cn("cx-shop flex min-h-screen flex-col", theme.showMobileTabBar && "pb-20 lg:pb-0")}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <AnnouncementBar />
       <Header />

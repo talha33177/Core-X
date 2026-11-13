@@ -34,7 +34,7 @@ function Gallery({ images, name, onOpen }: { images: ProductDetail["images"]; na
       {images.length > 1 && (
         <div className="no-scrollbar hidden max-h-[720px] w-20 shrink-0 flex-col gap-3 overflow-y-auto lg:flex">
           {images.map((img, i) => (
-            <button key={img.id} onClick={() => setActive(i)} className={cn("overflow-hidden rounded-xl ring-offset-2 transition", i === active ? "ring-2 ring-ink" : "opacity-60 hover:opacity-100")} aria-label={`View image ${i + 1}`}>
+            <button key={img.id} onClick={() => setActive(i)} className={cn("overflow-hidden rounded-xl ring-offset-2 ring-offset-canvas transition duration-300", i === active ? "ring-[1.5px] ring-ink" : "opacity-55 hover:opacity-100")} aria-label={`View image ${i + 1}`}>
               <Img src={img.thumbUrl ?? img.url} alt="" className="aspect-product w-full object-cover" />
             </button>
           ))}
@@ -56,7 +56,8 @@ function Gallery({ images, name, onOpen }: { images: ProductDetail["images"]; na
         {zoom && (
           <div className="pointer-events-none absolute inset-0 bg-no-repeat" style={{ backgroundImage: `url(${images[active].url})`, backgroundSize: "200%", backgroundPosition: `${zoom.x}% ${zoom.y}%` }} />
         )}
-        <span className="pointer-events-none absolute bottom-4 right-4 grid size-10 place-items-center rounded-full bg-white/90 shadow"><Expand className="size-4" /></span>
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-ink/[0.06]" />
+        <span className="pointer-events-none absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-white/85 shadow-soft backdrop-blur"><Expand className="size-4" /></span>
       </div>
 
       {/* Mobile swipe gallery */}
@@ -374,7 +375,7 @@ export function ProductPage() {
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-[calc(var(--cx-header-h)+24px)]">
               {p.category && <Link to={`/category/${p.category.slug}`} className="eyebrow">{p.category.name}</Link>}
-              <h1 className="mt-3 font-display text-3xl leading-tight sm:text-4xl">{p.name}</h1>
+              <h1 className="mt-4 text-balance font-display text-[2.6rem] leading-[1] tracking-[-0.015em] sm:text-[3.5rem]">{p.name}</h1>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
                 {p.rating.count > 0 && (
                   <a href="#reviews" className="flex items-center gap-1.5 text-muted hover:text-brand"><Stars value={p.rating.average} /> {p.rating.average.toFixed(1)} ({p.rating.count})</a>
@@ -455,10 +456,13 @@ export function ProductPage() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-2 text-center text-[11px] leading-tight text-muted">
-                  <div className="rounded-xl bg-blush/70 p-3"><Truck className="mx-auto mb-1.5 size-5 text-brand" strokeWidth={1.6} />Nationwide delivery</div>
-                  <div className="rounded-xl bg-blush/70 p-3"><ShieldCheck className="mx-auto mb-1.5 size-5 text-brand" strokeWidth={1.6} />Cash on delivery</div>
-                  <div className="rounded-xl bg-blush/70 p-3"><RefreshCw className="mx-auto mb-1.5 size-5 text-brand" strokeWidth={1.6} />Easy exchange</div>
+                <div className="grid grid-cols-3 divide-x divide-ink/10 rounded-card bg-paper py-4 text-center text-[12px] leading-tight text-ink/70">
+                  {[{ Icon: Truck, t: "Nationwide delivery" }, { Icon: ShieldCheck, t: "Cash on delivery" }, { Icon: RefreshCw, t: "Easy exchange" }].map(({ Icon, t }) => (
+                    <div key={t} className="flex flex-col items-center gap-2 px-2">
+                      <span className="grid size-9 place-items-center rounded-full bg-white text-brand shadow-soft"><Icon className="size-4" strokeWidth={1.7} /></span>
+                      {t}
+                    </div>
+                  ))}
                 </div>
 
                 {commerce.productNote && (
@@ -515,8 +519,8 @@ export function ProductPage() {
 
       {/* Sticky mobile purchase bar */}
       {!soldOut && (
-        <div className={cn("fixed inset-x-0 bottom-0 z-[56] border-t border-line bg-white/95 p-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur transition-transform duration-300 lg:hidden", showSticky ? "translate-y-0" : "translate-y-full")}>
-          <div className="flex items-center gap-3">
+        <div className={cn("fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-[56] transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:hidden", showSticky ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[130%] opacity-0")}>
+          <div className="glass flex items-center gap-3 rounded-full py-1.5 pl-5 pr-1.5">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{p.name}</p>
               <p className="text-sm font-semibold text-brand">{money(price)}{sizeName && <span className="ml-2 font-normal text-muted">Size {sizeName}</span>}</p>

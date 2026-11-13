@@ -275,7 +275,7 @@ export function CheckoutPage() {
   );
 
   return (
-    <div className="bg-gradient-to-b from-blush/60 to-white">
+    <div className="bg-gradient-to-b from-paper to-canvas">
       <div className="container-x py-8 sm:py-12">
         <div className="mb-8 flex items-center justify-between">
           <h1 className="font-display text-3xl sm:text-4xl">Checkout</h1>

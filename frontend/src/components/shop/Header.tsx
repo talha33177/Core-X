@@ -31,7 +31,7 @@ export function AnnouncementBar() {
   return (
     <div className="relative z-50 text-center text-xs font-medium sm:text-[13px]"
       style={{ background: theme.announcementBackground, color: theme.announcementTextColor }}>
-      <div className="container-x flex h-9 items-center justify-center gap-5">
+      <div className="container-x flex h-8 items-center justify-center gap-5 tracking-[0.02em] sm:h-9">
         {messages.map((m, i) => (
           <span key={m} className={cn("flex min-w-0 items-center gap-5", i > 0 && "hidden lg:flex")}>
             {i > 0 && <Blossom className="size-2.5 shrink-0 opacity-70" />}
@@ -48,7 +48,7 @@ function MegaMenu({ link, onNavigate }: { link: NavLink; onNavigate: () => void 
   const tops = categories.filter((c) => c.showInMenu && !c.parentId);
   const featured = tops.filter((c) => c.imageUrl).slice(0, 3);
   return (
-    <div className="container-x grid grid-cols-12 gap-10 py-10">
+    <div className="grid grid-cols-12 gap-10 p-8 xl:p-10">
       <div className="col-span-4 xl:col-span-3">
         <p className="eyebrow mb-5">Collections</p>
         <ul className="space-y-3">
@@ -81,7 +81,7 @@ function MegaMenu({ link, onNavigate }: { link: NavLink; onNavigate: () => void 
             </span>
           </Link>
         ))}
-        <div className="flex flex-col justify-center bg-blush p-6">
+        <div className="flex flex-col justify-center rounded-card bg-blush p-6">
           <Blossom className="size-6 text-brand" />
           <p className="mt-3 font-display text-2xl leading-tight">New season, new favourites.</p>
           <Link to="/shop?sort=newest" onClick={onNavigate} className="mt-4 text-sm font-medium text-brand">See new arrivals →</Link>
@@ -186,7 +186,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user } = useAuth();
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
-    <Drawer open={open} onClose={onClose} side="left" title={<Logo compact />} width="max-w-sm">
+    <Drawer open={open} onClose={onClose} side="left" title={<Logo compact />} width="max-w-sm" floating>
       <nav className="px-5 py-4">
         <ul className="divide-y divide-line">
           {navigation.header.map((link) => {
@@ -259,11 +259,14 @@ export function Header() {
     closeTimer.current = window.setTimeout(() => setMega(null), 160);
   };
   const activeMega = navigation.header.find((l) => l.label === mega && (l.type === "categories" || l.children.length > 0));
+  const ease = "duration-500 ease-[cubic-bezier(.22,1,.36,1)]";
 
   return (
     <>
-      <header className={cn("sticky top-0 z-40 border-b backdrop-blur-xl transition-colors duration-300", scrolled ? "border-line bg-white/90" : "border-transparent", !scrolled && (location.pathname === "/" ? "bg-paper" : "bg-white"))}>
-        <div className="container-x grid h-[var(--cx-header-h)] grid-cols-[1fr_auto_1fr] items-center gap-4">
+      {/* At the top the header sits flush on the page; once you scroll it lifts into a frosted pill. Its box stays 72px tall either way. */}
+      <header className={cn("sticky top-0 z-40 transition-colors", ease, scrolled ? "bg-transparent" : location.pathname === "/" ? "bg-paper" : "bg-canvas")}>
+        <div className={cn("mx-auto h-[var(--cx-header-h)] w-full transition-all", ease, scrolled ? "max-w-[1320px] px-2 py-1.5 sm:px-4" : "max-w-[1680px]")}>
+        <div className={cn("grid h-full grid-cols-[1fr_auto_1fr] items-center gap-4 transition-all", ease, scrolled ? "glass rounded-full px-3 sm:px-5" : "px-4 sm:px-6 lg:px-8")}>
           <div className="flex items-center gap-1">
             <button className="icon-btn -ml-2 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
             <button className="icon-btn lg:hidden" onClick={() => setSearchOpen(true)} aria-label="Search"><Search className="size-5" /></button>
@@ -308,18 +311,22 @@ export function Header() {
             </button>
           </div>
         </div>
+        </div>
 
+        {/* The menu panel floats just under the header as its own rounded sheet */}
         {activeMega && (
-          <div className="absolute inset-x-0 top-full hidden animate-[fade-in_.2s] border-t border-line bg-white shadow-2xl lg:block" onMouseEnter={() => openMega(activeMega.label)} onMouseLeave={scheduleClose}>
-            {activeMega.type === "categories" ? (
-              <MegaMenu link={activeMega} onNavigate={() => setMega(null)} />
-            ) : (
-              <div className="container-x flex flex-wrap gap-x-10 gap-y-3 py-8">
-                {activeMega.children.map((c) => (
-                  <SmartLink key={c.label} to={c.url} onClick={() => setMega(null)} className="font-display text-xl hover:text-brand">{c.label}</SmartLink>
-                ))}
-              </div>
-            )}
+          <div className="absolute inset-x-0 top-full hidden px-4 pt-1 lg:block" onMouseEnter={() => openMega(activeMega.label)} onMouseLeave={scheduleClose}>
+            <div className={cn("mx-auto animate-[fade-up_.35s_cubic-bezier(.22,1,.36,1)] overflow-hidden rounded-[28px] bg-white shadow-lift ring-1 ring-ink/5", scrolled ? "max-w-[1288px]" : "max-w-[1616px]")}>
+              {activeMega.type === "categories" ? (
+                <MegaMenu link={activeMega} onNavigate={() => setMega(null)} />
+              ) : (
+                <div className="flex flex-wrap gap-x-10 gap-y-3 p-8">
+                  {activeMega.children.map((c) => (
+                    <SmartLink key={c.label} to={c.url} onClick={() => setMega(null)} className="font-display text-xl hover:text-brand">{c.label}</SmartLink>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </header>

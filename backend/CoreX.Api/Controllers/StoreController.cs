@@ -5,18 +5,28 @@ using CoreX.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CoreX.Api.Controllers;
 
 [ApiController]
 [Route("api")]
-public class StoreController(AppDbContext db, StoreBootstrapService bootstrap, CatalogService catalog, Notifier notifier) : ControllerBase
+public class StoreController(AppDbContext db, StoreBootstrapService bootstrap, CatalogService catalog, Notifier notifier, Microsoft.Extensions.Caching.Memory.IMemoryCache cache) : ControllerBase
 {
     [HttpGet("store")]
     public async Task<IActionResult> Bootstrap(CancellationToken ct) => Ok(await bootstrap.GetAsync(ct));
 
+    // The homepage runs one query per section, so it is cached briefly. Admin edits show within the cache time.
     [HttpGet("store/home")]
-    public async Task<IActionResult> Home(CancellationToken ct) => Ok(await catalog.HomeAsync(ct));
+    public async Task<IActionResult> Home(CancellationToken ct)
+    {
+        if (!cache.TryGetValue("catalog:home", out object? home) || home is null)
+        {
+            home = await catalog.HomeAsync(ct);
+            cache.Set("catalog:home", home, TimeSpan.FromSeconds(30));
+        }
+        return Ok(home);
+    }
 
     [HttpGet("pages/{slug}")]
     public async Task<IActionResult> GetPage(string slug, CancellationToken ct)

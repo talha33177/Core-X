@@ -302,10 +302,11 @@ public sealed class CatalogService(AppDbContext db, SettingsService settings)
             q = q.Where(p => p.CategoryId != null && ids.Contains(p.CategoryId.Value));
         }
 
-        var ordered = q.OrderBy(p => p.ManualStockOut || (p.TrackInventory && !p.AllowBackorder && p.TotalStock <= 0));
-        ordered = source == "bestsellers"
-            ? ordered.ThenByDescending(p => p.SalesCount).ThenByDescending(p => p.ViewCount)
-            : ordered.ThenByDescending(p => p.CreatedAt);
+        // The homepage only features what can be bought today; sold-out pieces stay in the shop, not in these rows.
+        q = q.Where(p => !p.ManualStockOut && !(p.TrackInventory && !p.AllowBackorder && p.TotalStock <= 0));
+        var ordered = source == "bestsellers"
+            ? q.OrderByDescending(p => p.SalesCount).ThenByDescending(p => p.ViewCount)
+            : q.OrderByDescending(p => p.CreatedAt);
         return await CardsAsync(ordered.ThenBy(p => p.Id).Take(limit), ct);
     }
 
@@ -350,7 +351,7 @@ public sealed class CatalogService(AppDbContext db, SettingsService settings)
                         .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
                         .Select(c => new
                         {
-                            c.Id, c.Name, c.Slug, c.ImageUrl, c.Description,
+                            c.Id, c.Name, c.Slug, c.ImageUrl, c.BannerUrl, c.Description,
                             productCount = c.Products.Count(p => p.Status == ProductStatus.Active),
                             // A real photo from the collection, used when the category image is only an icon.
                             coverUrl = c.Products.Where(p => p.Status == ProductStatus.Active && !p.ManualStockOut)
@@ -381,7 +382,7 @@ public sealed class CatalogService(AppDbContext db, SettingsService settings)
                     break;
                 }
                 default:
-                    sections.Add(new { s.Id, s.Type, s.Eyebrow, s.Title, s.Subtitle, s.Text, s.ImageUrl, s.CtaLabel, s.CtaLink, s.Items });
+                    sections.Add(new { s.Id, s.Type, s.Eyebrow, s.Title, s.Subtitle, s.Text, s.ImageUrl, s.SecondImageUrl, s.CtaLabel, s.CtaLink, s.Items });
                     break;
             }
         }

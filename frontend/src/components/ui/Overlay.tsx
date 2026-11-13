@@ -73,7 +73,7 @@ export function Modal({
 }
 
 export function Drawer({
-  open, onClose, title, children, footer, side = "right", width = "max-w-md",
+  open, onClose, title, children, footer, side = "right", width = "max-w-md", floating = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -82,32 +82,36 @@ export function Drawer({
   footer?: ReactNode;
   side?: "left" | "right";
   width?: string;
+  /** Storefront style: a rounded sheet floating just inside the screen edge (flush on phones). */
+  floating?: boolean;
 }) {
   useBodyLock(open);
   useEscape(open, onClose);
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-[80]">
-      <div className="absolute inset-0 animate-[fade-in_.25s] bg-ink/45 backdrop-blur-[2px]" onClick={onClose} />
+      <div className={cn("absolute inset-0 animate-[fade-in_.25s] bg-ink/45", floating ? "backdrop-blur-sm" : "backdrop-blur-[2px]")} onClick={onClose} />
       <aside
         role="dialog"
         aria-modal="true"
         className={cn(
           "absolute top-0 flex h-full w-[92%] flex-col bg-white shadow-2xl",
           width,
+          floating && "overflow-hidden sm:top-2.5 sm:h-[calc(100%-1.25rem)] sm:rounded-[28px]",
           side === "right" ? "right-0 animate-[slide-in-right_.35s_cubic-bezier(.22,1,.36,1)]" : "left-0 animate-[slide-in-left_.35s_cubic-bezier(.22,1,.36,1)]",
+          floating && (side === "right" ? "sm:right-2.5" : "sm:left-2.5"),
         )}
       >
         {title !== undefined && (
-          <header className="flex items-center justify-between border-b border-line px-5 py-4">
-            <div className="font-display text-xl">{title}</div>
+          <header className={cn("flex items-center justify-between border-b border-line px-5", floating ? "py-5 sm:px-6" : "py-4")}>
+            <div className={cn("font-display", floating ? "text-2xl" : "text-xl")}>{title}</div>
             <button onClick={onClose} className="icon-btn -mr-2" aria-label="Close">
               <X className="size-5" />
             </button>
           </header>
         )}
         <div className="flex-1 overflow-y-auto">{children}</div>
-        {footer && <footer className="border-t border-line px-5 py-4">{footer}</footer>}
+        {footer && <footer className={cn("border-t border-line px-5 py-4", floating && "bg-canvas pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6")}>{footer}</footer>}
       </aside>
     </div>,
     document.body,

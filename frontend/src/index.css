@@ -10,6 +10,7 @@
   --color-sakura: var(--cx-accent);
   --color-blush: var(--cx-blush);
   --color-paper: var(--cx-paper);
+  --color-canvas: var(--cx-canvas);
   --color-ink: var(--cx-ink);
   --color-line: var(--cx-line);
   --color-muted: var(--cx-muted);
@@ -17,6 +18,9 @@
   --font-sans: var(--cx-font-body);
   --radius-card: var(--cx-radius);
   --radius-btn: var(--cx-btn-radius);
+  /* Layered, warm-tinted shadows: soft for resting surfaces, lift for things that float */
+  --shadow-soft: 0 1px 2px rgb(60 20 30 / 0.04), 0 14px 34px -18px rgb(60 20 30 / 0.22);
+  --shadow-lift: 0 2px 6px rgb(60 20 30 / 0.05), 0 26px 60px -26px rgb(60 20 30 / 0.38);
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-kenburns: kenburns 9s ease-out both;
 }
@@ -31,6 +35,8 @@
   --cx-muted: #75666b;
   /* The warm page colour behind the hero and the details section; follows the blush colour in Appearance. */
   --cx-paper: color-mix(in oklab, var(--cx-blush) 62%, #f6ece4);
+  /* The storefront page colour: a whisper of the blush, so white cards and photos lift off it. */
+  --cx-canvas: color-mix(in oklab, var(--cx-blush) 38%, #fffdfb);
   --cx-font-heading: "Instrument Serif", "Hind Siliguri", Georgia, serif;
   --cx-font-body: "Instrument Sans", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
   --cx-radius: 14px;
@@ -80,6 +86,11 @@
 @keyframes branch-sway {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(-2.2deg); }
+}
+/* The bar under the hero counter fills while a slide is showing */
+@keyframes hero-progress {
+  from { width: 0%; }
+  to { width: 100%; }
 }
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
@@ -152,11 +163,29 @@
   .container-x {
     @apply mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-8;
   }
+  /* Small tracked caps led by a short crimson rule, like a magazine kicker */
   .eyebrow {
-    @apply text-sm font-medium text-brand;
+    @apply inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.2em] text-brand;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
   }
   .section-title {
-    @apply font-display text-[2.9rem] leading-[1] tracking-[-0.015em] text-ink sm:text-[4.25rem];
+    @apply font-display text-[2.9rem] leading-[1] tracking-[-0.015em] text-balance text-ink sm:text-[4.25rem];
+  }
+  /* Frosted surface for things that float over the page: header, toolbars, tab bar */
+  .glass {
+    background: color-mix(in oklab, white 76%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.6),
+      0 0 0 1px color-mix(in oklab, var(--cx-ink) 6%, transparent),
+      var(--shadow-soft);
   }
 
   /* ── Buttons ─────────────────────────────────────────────────
@@ -177,20 +206,30 @@
   .btn svg {
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+  /* Filled buttons carry a hairline highlight on top and a soft shadow in their own colour */
   .btn-primary {
     @apply bg-brand text-white;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 12px 26px -14px color-mix(in oklab, var(--cx-primary) 85%, transparent);
   }
   .btn-primary:not(:disabled):hover {
     @apply bg-brand-dark;
   }
   .btn-dark {
     @apply bg-ink text-white;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 12px 26px -14px color-mix(in oklab, var(--cx-ink) 80%, transparent);
   }
   .btn-dark:not(:disabled):hover {
     @apply bg-brand;
   }
   .btn-outline {
-    @apply border border-ink bg-transparent text-ink;
+    @apply border border-ink/25 bg-white/60 text-ink;
+  }
+  .btn-outline:not(:disabled):hover {
+    @apply border-ink;
   }
   .btn-outline:not(:disabled):hover {
     @apply bg-ink text-white;
@@ -224,6 +263,13 @@
   }
   .cx-admin .btn:not(:disabled):active {
     transform: none;
+  }
+  .cx-admin .btn-primary,
+  .cx-admin .btn-dark {
+    box-shadow: none;
+  }
+  .cx-admin .btn-outline {
+    @apply border-ink bg-transparent;
   }
 
   .icon-btn {
@@ -298,6 +344,9 @@
   .card {
     @apply border border-line bg-white;
     border-radius: var(--cx-radius);
+  }
+  .cx-shop .card {
+    @apply border-line/70 shadow-soft;
   }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
@@ -390,6 +439,10 @@
   .prose-cx hr {
     @apply border-line;
   }
+}
+
+.cx-shop {
+  background-color: var(--cx-canvas);
 }
 
 /* Every storefront control follows the corner style chosen in Appearance. Round avatars, badges and switches stay round. */
