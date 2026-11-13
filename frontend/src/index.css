@@ -136,10 +136,17 @@
   img {
     -webkit-user-drag: none;
   }
-  /* Slim, petal-tinted scrollbars */
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--cx-accent) 80%, var(--cx-primary)) transparent;
+  /* Slim, petal-tinted scrollbars. Chrome/Edge ignore the ::-webkit-scrollbar rules below whenever
+     scrollbar-width/color are set (and then draw Windows arrow buttons), so the standard
+     properties are only for browsers without ::-webkit-scrollbar (Firefox). */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--cx-accent) 80%, var(--cx-primary)) transparent;
+    }
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
   }
   ::-webkit-scrollbar {
     width: 10px;

@@ -85,11 +85,21 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <Link to="/admin" onClick={onNavigate} className="flex items-center gap-3 px-5 py-5">
-        {general.logoUrl ? <img src={general.logoUrl} alt="" className="h-8 w-auto" /> : <span className="grid size-9 place-items-center rounded-xl bg-brand text-white"><Blossom className="size-5" /></span>}
-        <span className="leading-tight">
-          <span className="block text-sm font-semibold text-ink">{general.storeName}</span>
-          <span className="block text-[11px] text-stone-500">Store admin</span>
-        </span>
+        {general.logoUrl ? (
+          <>
+            {/* The logo already carries the store name, so only label the area. */}
+            <img src={general.logoUrl} alt={general.storeName} className="h-8 w-auto" />
+            <span className="border-l border-stone-200 pl-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">Admin</span>
+          </>
+        ) : (
+          <>
+            <span className="grid size-9 place-items-center rounded-xl bg-brand text-white"><Blossom className="size-5" /></span>
+            <span className="leading-tight">
+              <span className="block text-sm font-semibold text-ink">{general.storeName}</span>
+              <span className="block text-[11px] text-stone-500">Store admin</span>
+            </span>
+          </>
+        )}
       </Link>
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
         {NAV.map((group) => {
